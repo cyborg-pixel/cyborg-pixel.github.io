@@ -1,6 +1,6 @@
 {
-  "name": "Quiz App",
-  "short_name": "Quiz",
+  "name": "App",
+  "short_name": "App",
   "description": "En quiz-app för att testa din kunskap",
   "icons": [
     {
