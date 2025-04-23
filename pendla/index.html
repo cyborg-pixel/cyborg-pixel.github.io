@@ -159,7 +159,7 @@
       box.style.backgroundColor = "#d9f0ff";
       box.id = "ocean-box";
       box.innerHTML = `
-        <h2>Havet kring Tranholmen</h2>
+        <h2>Vattnet runt Tranholmen</h2>
         <div id="ocean-summary">🔄 Laddar...</div>
       `;
       document.getElementById("main-view").appendChild(box);
@@ -178,9 +178,9 @@
   function getBarnacleRisk(week) {
     const ranges = [
  { from: 1, to: 22, level: "låg" },
-{ from: 23, to: 26, level: "🟨 medel" },
-{ from: 27, to: 35, level: "🔥 hög" },
-{ from: 36, to: 38, level: "🟨 medel" },
+{ from: 23, to: 26, level: "medel" },
+{ from: 27, to: 35, level: "hög 🔥" },
+{ from: 36, to: 38, level: "medel" },
 { from: 39, to: 52, level: "låg" }
    ];
     const r = ranges.find(r => week >= r.from && week <= r.to);
@@ -437,7 +437,7 @@ function updateDummyWidget() {
         },
         {
           id: "ocean",
-          title: "Havet kring Tranholmen",
+          title: "Vattnet runt Tranholmen",
           isOcean: true,
           bg: "",
         },
