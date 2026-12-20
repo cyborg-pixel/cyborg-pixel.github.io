@@ -1,0 +1,2024 @@
+<!doctype html>
+
+
+<html lang="sv">
+  <head>
+    <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pendla</title>
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "139f5620a6ff4b4391608cd03b75f915"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+<!-- Räkna unika besökare -->
+<script>
+  const STORAGE_KEY = 'unique_visitor_id';
+
+function generateClientId() {
+  const timestamp = new Date().toISOString(); // ex: 2025-05-10T14:03:00.000Z
+  const uuid = crypto.randomUUID();           // ex: 0f2d4ae2-...
+  return `${timestamp}_${uuid}`;
+}
+
+function getClientId() {
+  let id = localStorage.getItem(STORAGE_KEY);
+  if (!id) {
+    id = generateClientId();
+    localStorage.setItem(STORAGE_KEY, id);
+  }
+  return id;
+}
+
+
+async function registerVisit() {
+  const clientId = getClientId();
+  const url = `https://papi.pandulus.workers.dev/register?client_id=${encodeURIComponent(clientId)}`;
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    console.log("Svar från Worker:", text);
+  } catch (err) {
+    console.error("Fel vid kontakt med räknare:", err);
+  }
+}
+
+registerVisit();
+<!-- END Räkna unika besökare -->
+
+</script>
+
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#cfe8ff" />
+    <link rel="apple-touch-icon" href="icon.png" />
+<link rel="icon" 
+        type="image/png" 
+        sizes="16x16 32x32" 
+        href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@400;600;700&family=Raleway:wght@400;500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      /* ============================================
+         BASE LAYOUT
+         ============================================ */
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body {
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.9em;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: background 0.5s ease, color 0.3s ease;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      #main-view {
+        width: 100%;
+        max-width: 800px;
+        padding: 16px 16px 20px;
+      }
+      #last-updated {
+        font-size: 0.7em;
+        color: #888;
+        text-align: center;
+        margin-top: -8px;
+        padding: 8px 0 4px;
+        transition: color 0.3s;
+        letter-spacing: 0.02em;
+      }
+      h2 {
+        font-size: 1.1em;
+        margin-top: 2px;
+        margin-bottom: 5px;
+        line-height: 1;
+        font-weight: 600;
+      }
+      ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+      }
+      li { padding: 2px 0; }
+      .site-box {
+        width: 100%;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        transition: transform 0.15s ease, box-shadow 0.3s ease, background 0.4s ease;
+      }
+      .site-box:active {
+        transform: scale(0.985);
+      }
+      .big {
+        font-weight: 600;
+        font-size: 1em;
+      }
+      .refresh-button {
+        display: block;
+        width: 100%;
+        margin-top: 16px;
+        padding: 14px 20px;
+        font-size: 1em;
+        font-weight: 600;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        letter-spacing: 0.02em;
+        transition: transform 0.12s ease, opacity 0.2s ease;
+      }
+      .refresh-button:hover {
+        opacity: 0.9;
+      }
+      .refresh-button:active {
+        transform: scale(0.97);
+        opacity: 0.85;
+      }
+      .config-link {
+        font-size: 0.85em;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        color: #004488;
+        text-align: center;
+        margin: 20px 0 8px;
+        padding: 10px 24px;
+        border-radius: 20px;
+        background: rgba(0,0,0,0.04);
+        transition: background 0.2s ease, transform 0.12s ease;
+        display: inline-block;
+        width: auto;
+        letter-spacing: 0.02em;
+      }
+      .config-link:active {
+        transform: scale(0.96);
+        background: rgba(0,0,0,0.08);
+      }
+      .hidden { display: none; }
+      .config-section {
+        width: 100%;
+        max-width: 800px;
+        background-color: transparent;
+        border-radius: 0;
+        padding: 0 0 40px;
+        box-shadow: none;
+        margin: 0;
+      }
+      .strikethrough {
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+      }
+      .ferry-time {
+        display: inline-block;
+        width: 6ch;
+        text-align: left;
+        margin-right: 0.1em;
+        font-variant-numeric: tabular-nums;
+      }
+      #schoolferry-list li {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Öns kalender */
+      #island-list li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 0.5em;
+        padding: 3px 0;
+      }
+      .cal-when {
+        flex: 0 0 auto;
+        min-width: 6.5em;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.75;
+      }
+      .cal-title { flex: 1 1 8em; }
+      .cal-badge {
+        flex: 0 0 auto;
+        font-size: 0.72em;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 1px 7px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.08);
+      }
+      li.cal-active { font-weight: 600; }
+      li.cal-active .cal-when { opacity: 1; }
+      li.cal-active .cal-badge { background: #d64b2a; color: #fff; }
+      .cal-approx { opacity: 0.6; }
+      .island-toggle {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 0.8em;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 5px 12px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.06);
+        letter-spacing: 0.02em;
+      }
+      .island-toggle:active { transform: scale(0.96); }
+      .island-foot {
+        font-size: 0.75em;
+        opacity: 0.6;
+        margin-top: 8px;
+        line-height: 1.35;
+      }
+
+      /* ============================================
+         THEME: Original (Pendla classic)
+         ============================================ */
+      body.theme-original {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(-90deg, #e3f2fd 0%, #90caf9 100%, #42a5f5 200%);
+        color: #000;
+      }
+      .theme-original .site-box {
+        background-color: rgba(255, 255, 255, 0.92);
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+      .theme-original .weather-box { background-color: #ffffff; }
+      .theme-original .ocean-box { background-color: #d9f0ff; }
+      .theme-original .schoolferry-box { background-color: #F0DBFC; }
+      .theme-original .ship-box { background-color: #E5F2E0; }
+      .theme-original .bus-box { background-color: #FBEDD5; }
+      .theme-original .metro-box { background-color: #F6CFCE; }
+      .theme-original .poolboat-box { background-color: #99ffcc; }
+      .theme-original .island-box { background-color: #FFF3D6; }
+      .theme-original #last-updated { color: #888; }
+      .theme-original .config-link { color: #004488; }
+      .theme-original .config-link { background: rgba(0,68,136,0.08); color: #004488; }
+      .theme-original .config-section { background: transparent; box-shadow: none; border-radius: 0; }
+      .theme-original .refresh-button { background-color: #007bff; border-radius: 12px; }
+
+      /* ============================================
+         SHARED: T-Centralen header-band pattern
+         ============================================ */
+      body:not(.theme-original) .site-box {
+        position: relative;
+        overflow: hidden;
+      }
+      body:not(.theme-original) .site-box h2 {
+        margin: -12px -14px 10px -14px;
+        padding: 11px 16px;
+        font-size: 0.8em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      /* ============================================
+         THEME: Isblå
+         ============================================ */
+      body.theme-isbla {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #e4edf4;
+        background-image:
+          repeating-linear-gradient(0deg, transparent, transparent 44px, rgba(100,140,180,0.06) 44px, rgba(100,140,180,0.06) 45px),
+          repeating-linear-gradient(90deg, transparent, transparent 44px, rgba(100,140,180,0.06) 44px, rgba(100,140,180,0.06) 45px);
+        color: #1a2838;
+      }
+      .theme-isbla .site-box {
+        background: #f4f8fc; border: none; border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(80,120,160,0.08), 0 4px 16px rgba(80,120,160,0.1);
+        color: #1a2838;
+      }
+      .theme-isbla .site-box h2 { background: #2a6a9a; color: #fff; border-radius: 10px 10px 0 0; }
+      .theme-isbla .metro-box h2 { background: #a82030; }
+      .theme-isbla .ship-box h2 { background: #1a7a6a; }
+      .theme-isbla .bus-box h2 { background: #4a7aa0; }
+      .theme-isbla .weather-box h2 { background: #5a7a90; }
+      .theme-isbla .ocean-box h2 { background: #2a6a80; }
+      .theme-isbla .schoolferry-box h2 { background: #6a3a6a; }
+      .theme-isbla .poolboat-box h2 { background: #2a6a4a; }
+      .theme-isbla #last-updated { color: #8a9aaa; }
+      .theme-isbla .config-link { color: #2a6a9a; }
+      .theme-isbla .config-link { background: rgba(42,106,154,0.08); color: #2a6a9a; }
+      .theme-isbla .config-section { background: transparent; box-shadow: none; border-radius: 0; }
+      .theme-isbla .refresh-button { background: #2a6a9a; border-radius: 12px; }
+
+      /* ============================================
+         THEME: Midsommar (DEFAULT)
+         ============================================ */
+      body.theme-midsommar {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #c8e0f4;
+        background-image:
+          repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.3) 59px, rgba(255,255,255,0.3) 60px),
+          repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.3) 59px, rgba(255,255,255,0.3) 60px);
+        color: #0a1828;
+      }
+      .theme-midsommar .site-box {
+        background: #ffffff; border: none; border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(0,60,120,0.06), 0 4px 20px rgba(0,60,120,0.1);
+        color: #0a1828;
+      }
+      .theme-midsommar .site-box h2 { background: #1878c8; color: #fff; border-radius: 12px 12px 0 0; }
+      .theme-midsommar .metro-box h2 { background: #d82030; }
+      .theme-midsommar .ship-box h2 { background: #00884a; }
+      .theme-midsommar .bus-box h2 { background: #e07018; }
+      .theme-midsommar .weather-box h2 { background: #5888a0; }
+      .theme-midsommar .ocean-box h2 { background: #007888; }
+      .theme-midsommar .schoolferry-box h2 { background: #9828a0; }
+      .theme-midsommar .poolboat-box h2 { background: #288838; }
+      .theme-midsommar #last-updated { color: #688898; }
+      .theme-midsommar .config-link { color: #1878c8; }
+      .theme-midsommar .config-link { background: rgba(24,120,200,0.08); color: #1878c8; }
+      .theme-midsommar .config-section { background: transparent; box-shadow: none; border-radius: 0; }
+      .theme-midsommar .refresh-button { background: #1878c8; border-radius: 12px; }
+
+      /* ============================================
+         THEME: Tranholmen.se
+         Kopierar designspråket från www.tranholmen.se
+         Raleway headings, Roboto body, #3b5a7b primary
+         ============================================ */
+      body.theme-tranholmen {
+        font-family: 'Roboto', Arial, Helvetica, sans-serif;
+        background: #f3f4f7;
+        color: #111;
+      }
+      .theme-tranholmen .site-box {
+        background: #ffffff;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+        color: #111;
+      }
+      .theme-tranholmen .site-box h2 {
+        font-family: 'Raleway', 'Roboto', Arial, sans-serif;
+        background: #3b5a7b;
+        color: #fff;
+        border-radius: 10px 10px 0 0;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+      }
+      .theme-tranholmen .metro-box h2 { background: #9b2335; }
+      .theme-tranholmen .ship-box h2 { background: #3b7b5a; }
+      .theme-tranholmen .bus-box h2 { background: #7b6a3b; }
+      .theme-tranholmen .weather-box h2 { background: #5a6a7b; }
+      .theme-tranholmen .ocean-box h2 { background: #3b6a7b; }
+      .theme-tranholmen .schoolferry-box h2 { background: #6b3b6a; }
+      .theme-tranholmen .poolboat-box h2 { background: #3b6b4a; }
+      .theme-tranholmen #last-updated { color: #999; }
+      .theme-tranholmen .config-link { color: #598bd2; }
+      .theme-tranholmen .config-link { background: rgba(59,90,123,0.08); color: #598bd2; }
+      .theme-tranholmen .config-section { background: transparent; box-shadow: none; border-radius: 0; }
+      .theme-tranholmen .refresh-button {
+        background: #3b5a7b;
+        border-radius: 12px;
+        font-family: 'Raleway', 'Roboto', Arial, sans-serif;
+        font-weight: 600;
+      }
+      .theme-tranholmen .refresh-button:hover { background: #2a4159; }
+
+      /* ============================================
+         THEME: Halloween
+         Mörk oktobernatt, pumpa, spöklila, mysigt
+         ============================================ */
+      body.theme-halloween {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #10080e;
+        background-image:
+          radial-gradient(ellipse at 50% 100%, rgba(200,90,0,0.08) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(120,50,180,0.06) 0%, transparent 40%);
+        color: #e0d0c0;
+      }
+      .theme-halloween .site-box {
+        background: #1a1218;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.4);
+        color: #e0d0c0;
+      }
+      .theme-halloween .site-box h2 {
+        background: #d07010;
+        color: #fff;
+        border-radius: 12px 12px 0 0;
+      }
+      .theme-halloween .metro-box h2 { background: #a82030; }
+      .theme-halloween .ship-box { background: #161020; }
+      .theme-halloween .ship-box h2 { background: #7040a0; }
+      .theme-halloween .bus-box h2 { background: #b86810; color: #1a1218; }
+      .theme-halloween .weather-box { background: #18140e; }
+      .theme-halloween .weather-box h2 { background: #584020; color: #e8c880; }
+      .theme-halloween .ocean-box { background: #0e1218; }
+      .theme-halloween .ocean-box h2 { background: #1a3848; color: #70b0c8; }
+      .theme-halloween .schoolferry-box { background: #1a1020; }
+      .theme-halloween .schoolferry-box h2 { background: #882878; }
+      .theme-halloween .poolboat-box { background: #101810; }
+      .theme-halloween .poolboat-box h2 { background: #2a5a20; color: #90e880; }
+      .theme-halloween #last-updated { color: #3a2828; }
+      .theme-halloween .config-link { color: #e89030; }
+      .theme-halloween .config-link { background: rgba(232,144,48,0.1); color: #e89030; }
+      .theme-halloween .config-section { background: transparent; box-shadow: none; border-radius: 0; color: #e0d0c0; }
+      .theme-halloween .refresh-button { background: #d07010; border-radius: 12px; }
+
+      /* ============================================
+         THEME: Julmarknad
+         Svenska julfärger – röd, grön, guld, vit
+         Samma layout/font som Midsommar
+         ============================================ */
+      body.theme-julmarknad {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #c41e2a;
+        background-image:
+          repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.08) 59px, rgba(255,255,255,0.08) 60px),
+          repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.08) 59px, rgba(255,255,255,0.08) 60px);
+        color: #1a0808;
+      }
+      .theme-julmarknad .site-box {
+        background: #fff8f0; border: none; border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(120,20,20,0.08), 0 6px 24px rgba(120,20,20,0.12);
+        color: #1a0808;
+      }
+      .theme-julmarknad .site-box h2 { background: #1a6a30; color: #fff; border-radius: 12px 12px 0 0; }
+      .theme-julmarknad .metro-box h2 { background: #c41e2a; }
+      .theme-julmarknad .ship-box h2 { background: #1a6a30; }
+      .theme-julmarknad .bus-box h2 { background: #b8860b; color: #fff; }
+      .theme-julmarknad .weather-box h2 { background: #8b1a1a; }
+      .theme-julmarknad .ocean-box h2 { background: #1a5060; }
+      .theme-julmarknad .schoolferry-box h2 { background: #6a2040; }
+      .theme-julmarknad .poolboat-box h2 { background: #2a6a2a; }
+      .theme-julmarknad #last-updated { color: rgba(255,255,255,0.5); }
+      .theme-julmarknad .config-link { color: #fff8f0; }
+      .theme-julmarknad .config-link { background: rgba(255,248,240,0.2); color: #fff8f0; }
+      .theme-julmarknad .config-section { background: transparent; box-shadow: none; border-radius: 0; color: #1a0808; }
+      .theme-julmarknad .refresh-button { background: #1a6a30; border-radius: 12px; }
+
+      /* ============================================
+         THEME: Städdag
+         Fräscht, grönt, utomhuskänsla, vårigt
+         ============================================ */
+      body.theme-staddag {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #e8f0e0;
+        background-image:
+          repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(80,140,60,0.06) 59px, rgba(80,140,60,0.06) 60px),
+          repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(80,140,60,0.06) 59px, rgba(80,140,60,0.06) 60px);
+        color: #1a2818;
+      }
+      .theme-staddag .site-box {
+        background: #f4faf0;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(40,100,30,0.06), 0 4px 20px rgba(40,100,30,0.1);
+        color: #1a2818;
+      }
+      .theme-staddag .site-box h2 { background: #4a8a30; color: #fff; border-radius: 12px 12px 0 0; }
+      .theme-staddag .metro-box h2 { background: #b83020; }
+      .theme-staddag .ship-box h2 { background: #2a7a5a; }
+      .theme-staddag .bus-box h2 { background: #8a7a20; }
+      .theme-staddag .weather-box h2 { background: #5a7a50; }
+      .theme-staddag .ocean-box h2 { background: #2a6a7a; }
+      .theme-staddag .schoolferry-box h2 { background: #6a4a6a; }
+      .theme-staddag .poolboat-box h2 { background: #3a7a30; }
+      .theme-staddag #last-updated { color: #7a9a70; }
+      .theme-staddag .config-link { color: #4a8a30; }
+      .theme-staddag .config-link { background: rgba(74,138,48,0.08); color: #4a8a30; }
+      .theme-staddag .config-section { background: transparent; box-shadow: none; border-radius: 0; }
+      .theme-staddag .refresh-button { background: #4a8a30; border-radius: 12px; }
+
+      /* ============================================
+         THEME: Storm
+         Mörka moln, blixtblå accenter, regntung
+         ============================================ */
+      body.theme-storm {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #0e1018;
+        background-image:
+          linear-gradient(180deg,
+            #0e1018 0%,
+            #141822 30%,
+            #1a2030 60%,
+            #0e1018 100%
+          );
+        color: #b0b8c8;
+      }
+      .theme-storm .site-box {
+        background: #161c28;
+        border: none;
+        border-radius: 14px;
+        box-shadow:
+          0 2px 8px rgba(0,0,0,0.3),
+          0 8px 32px rgba(0,0,0,0.4),
+          inset 0 1px 0 rgba(100,140,220,0.04);
+        color: #b0b8c8;
+      }
+      .theme-storm .site-box h2 {
+        background: #2a3a58;
+        color: #8ab4ff;
+        border-bottom: 2px solid rgba(100,160,255,0.15);
+        border-radius: 12px 12px 0 0;
+      }
+      .theme-storm .metro-box h2 { background: #3a1a20; color: #ff7080; border-bottom-color: rgba(255,80,80,0.15); }
+      .theme-storm .ship-box h2 { background: #1a3028; color: #60c8a0; border-bottom-color: rgba(60,200,140,0.15); }
+      .theme-storm .bus-box h2 { background: #3a3020; color: #e0c060; border-bottom-color: rgba(220,180,60,0.15); }
+      .theme-storm .weather-box h2 { background: #282838; color: #90a0c0; }
+      .theme-storm .ocean-box h2 { background: #1a2838; color: #60a0d0; }
+      .theme-storm .schoolferry-box h2 { background: #2a1a30; color: #c080d0; }
+      .theme-storm .poolboat-box h2 { background: #1a2a1a; color: #70c070; }
+      .theme-storm #last-updated { color: #384050; }
+      .theme-storm .config-link { color: #6090d0; }
+      .theme-storm .config-link { background: rgba(96,144,208,0.08); color: #6090d0; }
+      .theme-storm .config-section { background: transparent; box-shadow: none; border-radius: 0; color: #b0b8c8; }
+      .theme-storm .refresh-button { background: #2a3a58; color: #8ab4ff; border-radius: 12px; }
+
+      /* ============================================
+         THEME: Årsstämma
+         Formellt, strikt, ordning och reda
+         ============================================ */
+      body.theme-arsstamma {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #f5f5f0;
+        color: #1a1a1a;
+      }
+      .theme-arsstamma .site-box {
+        background: #ffffff;
+        border: 1px solid #d8d8d8;
+        border-radius: 4px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        color: #1a1a1a;
+      }
+      .theme-arsstamma .site-box h2 {
+        background: #1a1a1a;
+        color: #ffffff;
+        letter-spacing: 0.1em;
+        border-radius: 2px 2px 0 0;
+      }
+      .theme-arsstamma .metro-box h2 { background: #333; }
+      .theme-arsstamma .ship-box h2 { background: #333; }
+      .theme-arsstamma .bus-box h2 { background: #333; }
+      .theme-arsstamma .weather-box h2 { background: #444; }
+      .theme-arsstamma .ocean-box h2 { background: #444; }
+      .theme-arsstamma .schoolferry-box h2 { background: #444; }
+      .theme-arsstamma .poolboat-box h2 { background: #444; }
+      .theme-arsstamma #last-updated { color: #999; }
+      .theme-arsstamma .config-link { color: #333; }
+      .theme-arsstamma .config-link { background: rgba(26,26,26,0.06); color: #333; }
+      .theme-arsstamma .config-section { background: transparent; box-shadow: none; border: none; border-radius: 0; }
+      .theme-arsstamma .refresh-button { background: #1a1a1a; border-radius: 6px; }
+
+      /* ============================================
+         THEME: Tranbär
+         Glatt, barnsligt, mjukt, färgglatt
+         ============================================ */
+      body.theme-tranbar {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #fff0f5;
+        background-image:
+          radial-gradient(circle at 10% 20%, rgba(255,180,200,0.3) 0%, transparent 40%),
+          radial-gradient(circle at 90% 70%, rgba(180,220,255,0.3) 0%, transparent 40%),
+          radial-gradient(circle at 50% 50%, rgba(255,240,140,0.2) 0%, transparent 50%);
+        color: #3a2040;
+      }
+      .theme-tranbar .site-box {
+        background: #ffffff;
+        border: 2px solid #f0c0d8;
+        border-radius: 18px;
+        box-shadow: 0 2px 6px rgba(220,120,180,0.08), 0 8px 24px rgba(220,120,180,0.1);
+        color: #3a2040;
+      }
+      .theme-tranbar .site-box h2 {
+        background: #e86aaa;
+        color: #fff;
+        border-radius: 16px 16px 0 0;
+      }
+      .theme-tranbar .metro-box { border-color: #ffb0b0; }
+      .theme-tranbar .metro-box h2 { background: #e85a6a; }
+      .theme-tranbar .ship-box { border-color: #b0e8c0; }
+      .theme-tranbar .ship-box h2 { background: #4aba6a; }
+      .theme-tranbar .bus-box { border-color: #ffe0a0; }
+      .theme-tranbar .bus-box h2 { background: #e8a020; }
+      .theme-tranbar .weather-box { border-color: #c0d8f0; }
+      .theme-tranbar .weather-box h2 { background: #60a0d8; }
+      .theme-tranbar .ocean-box { border-color: #a0e0e8; }
+      .theme-tranbar .ocean-box h2 { background: #30b0c0; }
+      .theme-tranbar .schoolferry-box { border-color: #d8c0f0; }
+      .theme-tranbar .schoolferry-box h2 { background: #a060d0; }
+      .theme-tranbar .poolboat-box { border-color: #b8f0b0; }
+      .theme-tranbar .poolboat-box h2 { background: #50b848; }
+      .theme-tranbar #last-updated { color: #c090a8; }
+      .theme-tranbar .config-link { color: #e86aaa; }
+      .theme-tranbar .config-link { background: rgba(232,106,170,0.08); color: #e86aaa; }
+      .theme-tranbar .config-section { background: transparent; box-shadow: none; border: none; border-radius: 0; }
+      .theme-tranbar .refresh-button { background: #e86aaa; border-radius: 14px; }
+
+      /* ============================================
+         THEME: Valborg
+         Skymningshimmel, brasa nerifrån, vårligt mjukt
+         ============================================ */
+      body.theme-valborg {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: linear-gradient(180deg, #1a1040 0%, #2a1850 25%, #3a2050 50%, #30182a 75%, #201010 100%);
+        color: #ece0d0;
+      }
+      .theme-valborg .site-box {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,200,100,0.1);
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2), 0 8px 32px rgba(0,0,0,0.25);
+        color: #ece0d0;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      .theme-valborg .site-box h2 {
+        background: linear-gradient(135deg, #d4a020 0%, #e8c040 100%);
+        color: #2a1040;
+        font-weight: 700;
+        border-radius: 12px 12px 0 0;
+      }
+      .theme-valborg .metro-box h2 { background: linear-gradient(135deg, #b83848 0%, #d04858 100%); color: #fff; }
+      .theme-valborg .ship-box h2 { background: linear-gradient(135deg, #488860 0%, #58a870 100%); color: #fff; }
+      .theme-valborg .bus-box h2 { background: linear-gradient(135deg, #c89828 0%, #e0b040 100%); color: #2a1040; }
+      .theme-valborg .weather-box h2 { background: linear-gradient(135deg, #7050a8 0%, #8868c0 100%); color: #f0e8ff; }
+      .theme-valborg .ocean-box h2 { background: linear-gradient(135deg, #3870a8 0%, #4888c0 100%); color: #e0f0ff; }
+      .theme-valborg .schoolferry-box h2 { background: linear-gradient(135deg, #a84878 0%, #c06090 100%); color: #ffe8f4; }
+      .theme-valborg .poolboat-box h2 { background: linear-gradient(135deg, #489848 0%, #60b060 100%); color: #fff; }
+      .theme-valborg #last-updated { color: rgba(255,255,255,0.25); }
+      .theme-valborg .config-link { color: #e8c040; }
+      .theme-valborg .config-link { background: rgba(232,192,64,0.1); color: #e8c040; }
+      .theme-valborg .config-section { background: transparent; box-shadow: none; border: none; border-radius: 0; color: #ece0d0; }
+      .theme-valborg .refresh-button { background: linear-gradient(135deg, #d4a020 0%, #e8c040 100%); color: #2a1040; border-radius: 12px; font-weight: 700; }
+
+      /* ============================================
+         THEME: Lila
+         Död lila. Gråaktig. Spooky. Dimma på kyrkogården.
+         ============================================ */
+      body.theme-lila {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #1a161e;
+        background-image:
+          radial-gradient(ellipse at 30% 80%, rgba(80,50,90,0.15) 0%, transparent 50%),
+          radial-gradient(ellipse at 70% 20%, rgba(60,40,70,0.1) 0%, transparent 40%);
+        min-height: 100vh;
+        color: #9a8a9e;
+      }
+      .theme-lila .site-box {
+        background: rgba(35,28,40,0.9);
+        border: 1px solid rgba(100,80,110,0.15);
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2), 0 8px 32px rgba(0,0,0,0.3);
+        color: #9a8a9e;
+      }
+      .theme-lila .site-box h2 {
+        color: #c0b0c8;
+        border-radius: 12px 12px 0 0;
+        font-weight: 700;
+      }
+      .theme-lila .weather-box h2 { background: hsl(275, 12%, 38%); }
+      .theme-lila .ocean-box h2 { background: hsl(275, 12%, 35%); }
+      .theme-lila .ship-box h2 { background: hsl(275, 12%, 32%); }
+      .theme-lila .bus-box h2 { background: hsl(275, 12%, 29%); }
+      .theme-lila .metro-box h2 { background: hsl(275, 12%, 26%); }
+      .theme-lila .schoolferry-box h2 { background: hsl(275, 12%, 23%); }
+      .theme-lila .poolboat-box h2 { background: hsl(275, 12%, 20%); }
+      .theme-lila #last-updated { color: #4a3a50; }
+      .theme-lila .config-link { color: #6a5a70; }
+      .theme-lila .config-link { background: rgba(106,90,112,0.12); color: #6a5a70; }
+      .theme-lila .config-section { background: transparent; box-shadow: none; border: none; border-radius: 0; color: #9a8a9e; }
+      .theme-lila .refresh-button { background: hsl(275, 12%, 28%); border-radius: 12px; color: #c0b0c8; }
+
+      /* ============================================
+         THEME: Hamburger
+         Hamburgarlager med röd bakgrund
+         ============================================ */
+      body.theme-hamburger {
+        font-family: 'Inter', 'Helvetica Neue', sans-serif;
+        background: #a03838;
+        color: #222;
+      }
+      .theme-hamburger .site-box {
+        background: #fff;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.08);
+        color: #222;
+      }
+      .theme-hamburger .site-box h2 {
+        color: #fff;
+        border-radius: 12px 12px 0 0;
+        font-weight: 700;
+      }
+      /* Hamburgar-lager per widget (uppifrån och ner) */
+      /* 1.  Bröd */   .theme-hamburger #weather-box h2       { background: #c4a06a; }
+      /* 2.  Bröd */   .theme-hamburger #ocean-box h2         { background: #b8925a; }
+      /* 3.  Bröd */   .theme-hamburger #farja-box h2         { background: #c4a06a; }
+      /* 4.  Sallad */ .theme-hamburger #ropsten-box h2       { background: #7a9a5a; }
+      /* 5.  Tomat */  .theme-hamburger #ekudden-box h2       { background: #b06858; }
+      /* 6.  Tomat */  .theme-hamburger #buss-box h2          { background: #a86050; }
+      /* 7.  Ost */    .theme-hamburger #ds-box h2            { background: #c8a840; }
+      /* 8.  Kött */   .theme-hamburger #lektorsstigen-box h2 { background: #6a4e3e; }
+      /* 9.  Sallad */ .theme-hamburger #odenplan-box h2      { background: #7a9a5a; }
+      /* 10. Sallad */ .theme-hamburger #tropsten-box h2      { background: #6e8e50; }
+      /* 11. Bröd */   .theme-hamburger #tdanderyd-box h2     { background: #b8925a; }
+      /* 12. Bröd */   .theme-hamburger #schoolferry-box h2   { background: #c4a06a; }
+      .theme-hamburger #poolboat-box h2     { background: #b8925a; }
+      /* Hamburgare-logga */
+      .theme-hamburger .burger-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        margin: 14px auto 18px;
+        width: 54px;
+      }
+      .theme-hamburger .burger-logo span { display: block; width: 100%; }
+      .theme-hamburger .burger-logo .bl-bun1   { background: #c4a06a; height: 14px; border-radius: 28px 28px 2px 2px; }
+      .theme-hamburger .burger-logo .bl-bun2   { background: #b8925a; height: 5px; }
+      .theme-hamburger .burger-logo .bl-bun3   { background: #c4a06a; height: 5px; }
+      .theme-hamburger .burger-logo .bl-salad  { background: #7a9a5a; height: 5px; }
+      .theme-hamburger .burger-logo .bl-tom1   { background: #b06858; height: 5px; }
+      .theme-hamburger .burger-logo .bl-tom2   { background: #a86050; height: 5px; }
+      .theme-hamburger .burger-logo .bl-cheese { background: #c8a840; height: 4px; width: 110%; margin-left: -5%; }
+      .theme-hamburger .burger-logo .bl-meat   { background: #6a4e3e; height: 10px; border-radius: 2px; }
+      .theme-hamburger .burger-logo .bl-sal1   { background: #7a9a5a; height: 5px; }
+      .theme-hamburger .burger-logo .bl-sal2   { background: #6e8e50; height: 5px; }
+      .theme-hamburger .burger-logo .bl-bot1   { background: #c4a06a; height: 5px; }
+      .theme-hamburger .burger-logo .bl-bot2   { background: #b8925a; height: 5px; }
+      .theme-hamburger .burger-logo .bl-bot3   { background: #c4a06a; height: 12px; border-radius: 2px 2px 14px 14px; }
+      .theme-hamburger .burger-tagline {
+        text-align: center;
+        color: #e8c870;
+        font-size: 1.4em;
+        font-weight: 600;
+        margin: -10px 0 16px;
+        letter-spacing: 0.04em;
+      }
+      .theme-hamburger #last-updated { color: #999; }
+      .theme-hamburger .config-link { color: #555; }
+      .theme-hamburger .config-link { background: rgba(85,85,85,0.08); color: #555; }
+      .theme-hamburger .config-section { background: transparent; box-shadow: none; border-radius: 0; }
+      .theme-hamburger .refresh-button { background: #555; border-radius: 12px; }
+
+      /* ============================================
+         CONFIG SCREEN – native app feel
+         ============================================ */
+      .config-section h2.config-title {
+        font-size: 1.5em;
+        font-weight: 700;
+        text-align: center;
+        padding: 8px 16px 20px;
+        margin: 0;
+      }
+      .config-section .config-back {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 0.95em;
+        font-weight: 400;
+        padding: 16px 16px 0;
+        cursor: pointer;
+        color: #007aff;
+        transition: opacity 0.15s;
+      }
+      .config-section .config-back:active { opacity: 0.4; }
+      .theme-halloween .config-back { color: #e89030; }
+      .theme-storm .config-back { color: #6090d0; }
+      .theme-valborg .config-back { color: #e8c040; }
+      .theme-lila .config-back { color: #6a5a70; }
+      .config-group {
+        margin: 0 16px 24px;
+        border-radius: 12px;
+      }
+      .config-group-label {
+        font-size: 0.7em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0 16px 6px;
+        opacity: 0.45;
+      }
+      .config-group-inner {
+        border-radius: 12px;
+        overflow: hidden;
+        background: rgba(255,255,255,0.85);
+        box-shadow: 0 0.5px 0 rgba(0,0,0,0.04);
+      }
+      /* Dark themes override */
+      .theme-halloween .config-group-inner {
+        background: rgba(26,18,24,0.9);
+      }
+      .theme-storm .config-group-inner {
+        background: rgba(22,28,40,0.9);
+      }
+      .theme-valborg .config-group-inner {
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      }
+      .theme-lila .config-group-inner {
+        background: rgba(35,28,40,0.85);
+      }
+      .config-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        min-height: 44px;
+        font-size: 0.95em;
+        cursor: pointer;
+        position: relative;
+        transition: background 0.1s;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .config-row:active {
+        background: rgba(0,0,0,0.04);
+      }
+      .theme-halloween .config-row:active,
+      .theme-storm .config-row:active,
+      .theme-valborg .config-row:active,
+      .theme-lila .config-row:active {
+        background: rgba(255,255,255,0.04);
+      }
+      .config-row + .config-row {
+        border-top: 0.5px solid rgba(60,60,67,0.15);
+      }
+      .config-row-label {
+        flex: 1;
+        font-weight: 400;
+      }
+      /* iOS-style toggle switch */
+      .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 30px;
+        flex-shrink: 0;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: rgba(128,128,128,0.3);
+        border-radius: 15px;
+        transition: background 0.25s ease;
+        cursor: pointer;
+      }
+      .toggle-track::after {
+        content: '';
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        left: 2px;
+        top: 2px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.25s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      }
+      .toggle-switch input:checked + .toggle-track {
+        background: #34c759;
+      }
+      .toggle-switch input:checked + .toggle-track::after {
+        transform: translateX(20px);
+      }
+      /* Select styling */
+      .config-select {
+        appearance: none;
+        -webkit-appearance: none;
+        background: rgba(0,0,0,0.06);
+        border: none;
+        border-radius: 8px;
+        padding: 8px 32px 8px 12px;
+        font-size: 0.9em;
+        font-weight: 500;
+        color: inherit;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        min-width: 140px;
+      }
+      .theme-halloween .config-select,
+      .theme-storm .config-select,
+      .theme-valborg .config-select,
+      .theme-lila .config-select {
+        background-color: rgba(255,255,255,0.1);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aaa' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      }
+      /* Text input styling */
+      .config-input {
+        appearance: none;
+        -webkit-appearance: none;
+        background: rgba(0,0,0,0.06);
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.9em;
+        color: inherit;
+        width: 140px;
+      }
+      .theme-halloween .config-input,
+      .theme-storm .config-input,
+      .theme-valborg .config-input,
+      .theme-lila .config-input {
+        background: rgba(255,255,255,0.1);
+      }
+      .config-input:focus, .config-select:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(52,199,89,0.4);
+      }
+      /* Share section */
+      .config-share {
+        text-align: center;
+        padding: 16px 16px;
+        background: rgba(255,255,255,0.85);
+        border-radius: 12px;
+        box-shadow: 0 0.5px 0 rgba(0,0,0,0.04);
+      }
+      .theme-halloween .config-share { background: rgba(26,18,24,0.9); }
+      .theme-storm .config-share { background: rgba(22,28,40,0.9); }
+      .theme-valborg .config-share { background: rgba(255,255,255,0.08); }
+      .theme-lila .config-share { background: rgba(35,28,40,0.85); }
+      .config-share a {
+        font-size: 0.85em;
+        word-break: break-all;
+        color: #007aff;
+        text-decoration: none;
+      }
+      .config-share img {
+        display: block;
+        width: 240px;
+        margin: 12px auto 0;
+        padding: 0;
+        border-radius: 8px;
+      }
+      /* Save button in config */
+      .config-section .refresh-button {
+        margin: 24px 16px 0;
+        width: calc(100% - 32px);
+      }
+    </style>
+    <script>
+      // === Theme system ===
+      const THEME_OPTIONS = [
+        { id: 'midsommar', label: 'Midsommar' },
+        { id: 'original', label: 'Original' },
+        { id: 'isbla', label: 'Islandskap' },
+        { id: 'tranholmen', label: 'Tranholmen' },
+        { id: 'halloween', label: 'Halloween' },
+        { id: 'julmarknad', label: 'Julmarknad' },
+        { id: 'staddag', label: 'Städdag' },
+        { id: 'storm', label: 'Storm' },
+        { id: 'arsstamma', label: 'Årsstämma' },
+        { id: 'tranbar', label: 'Tranbär' },
+        { id: 'valborg', label: 'Valborg' },
+        { id: 'lila', label: 'Lila' },
+        { id: 'hamburger', label: 'Hamburger' },
+      ];
+      const DEFAULT_THEME = 'midsommar';
+
+      function getSelectedTheme() {
+        return localStorage.getItem('pendlaTheme') || DEFAULT_THEME;
+      }
+      function applyTheme(id) {
+        document.body.className = 'theme-' + id;
+        localStorage.setItem('pendlaTheme', id);
+      }
+      // Apply saved theme immediately (before onload)
+      document.addEventListener('DOMContentLoaded', () => applyTheme(getSelectedTheme()));
+    </script>
+  </head>
+  <body onload="startAutoRefresh()">
+    <div id="main-view"></div>
+    <div id="config-view" class="hidden config-section"></div>
+    <script>
+      // === Helpers and Configuration ===
+      let autoRefreshTimer = null;
+
+      function getWeekNumber(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+      }
+
+      function getBarnacleRisk(week) {
+        const ranges = [
+          { from: 1, to: 22, level: "<span style='color:inherit'>låg</span>" },
+          { from: 23, to: 26, level: "<span style='color:inherit'>medel</span>" },
+          { from: 27, to: 35, level: "<span style='color:inherit'>hög</span>" },
+          { from: 36, to: 38, level: "<span style='color:inherit'>medel</span>" },
+          { from: 39, to: 52, level: "<span style='color:inherit'>låg</span>" }
+        ];
+        const r = ranges.find(r => week >= r.from && week <= r.to);
+        return r ? r.level : "❓";
+      }
+
+      const waterLevelConfig = {
+        thresholds: [-6.8, 5.4, 21.3, 34.5],
+        colors: ['red', 'brown', 'black', 'brown', 'red']
+      };
+
+function getWaterLevelBlock(value) {
+  const percentiles = [-4.7, 3.0, 8.4, 13.2, 18.3, 23.5, 31.8];
+  const blocks     = ['▁','▂','▃','▄','▅','▆','▇','█'];
+  const color      = '#0077be';
+  const bcolor      = '#AAAAAA';
+  let level = 0;
+  for (let i = 0; i < percentiles.length; i++) {
+    if (value >= percentiles[i]) level = i + 1;
+    else break;
+  }
+  return `<span style="
+    display:inline-block;
+    width:1.2ch;
+    height:1.2em;
+    line-height:1em;
+    text-align:center;
+    border:1px solid ${bcolor};
+    box-sizing:border-box;
+    color:${color};
+    font-family:monospace;
+  ">${blocks[level]}</span>`;
+}
+
+
+      function getWaterLevelColor(value) {
+        for (let i = 0; i < waterLevelConfig.thresholds.length; i++) {
+          if (value <= waterLevelConfig.thresholds[i]) {
+            return waterLevelConfig.colors[i];
+          }
+        }
+        return waterLevelConfig.colors[waterLevelConfig.colors.length - 1];
+      }
+
+      async function fetchWaterLevel() {
+        const url = "https://papi.pandulus.workers.dev/smhi/api/version/1.0/parameter/6/station/2069/period/latest-day/data.json";
+        try {
+          const res = await fetch(url, {
+//            headers: {
+//              "User-Agent": "Pendla-appen Tranholmen (puller_overlay8s@icloud.com)",       // din e-post som identifierar appen
+//              "From": "Pendla-appen Tranholmen (puller_overlay8s@icloud.com)",       // din e-post som identifierar appen
+//              "Accept": "application/json"
+//            }
+          });
+          const data = await res.json();
+          const val = data.value.at(-1);
+          return val.value;
+        } catch {
+          return null;
+        }
+      }
+
+      const schoolFerryConfig = {
+        periods: [
+          { startDate: "2025-08-18", endDate: "2025-10-24T23:59:59" },
+          { startDate: "2026-04-13", endDate: "2026-06-11T23:59:59" },
+          { startDate: "2026-08-17", endDate: "2026-10-23T23:59:59" }
+        ],
+        redDays: [
+          "2025-05-01",
+          "2025-05-29",
+          "2025-05-30",
+          "2025-06-06",
+          "2026-05-01",
+          "2026-05-14",
+          "2026-05-15",
+          "2026-06-06",
+          "2026-10-26",
+          "2026-10-27",
+          "2026-10-28",
+          "2026-10-29",
+          "2026-10-30",
+          "2027-05-06",
+          "2027-05-07"
+        ]
+      };
+
+      const schoolFerryTrips = [
+//        { from: "Julafton", departure: "11:09", to: "Fredag", arrival: "10:35" },
+        { from: "Tranholmen", departure: "07:20", to: "Stocksunds hamn", arrival: "07:30" },
+        { from: "Tranholmen", departure: "07:45", to: "Lagman Linds väg", arrival: "07:50" },
+        { from: "Lagman Linds väg", departure: "07:50", to: "Stocksunds hamn", arrival: "08:00" },
+        { from: "Stocksunds hamn", departure: "15:15", to: "Lagman Linds väg", arrival: "15:25" },
+        { from: "Lagman Linds väg", departure: "15:25", to: "Tranholmen", arrival: "15:30" },
+        { from: "Stocksunds hamn", departure: "16:25", to: "Lagman Linds väg", arrival: "16:35" },
+        { from: "Lagman Linds väg", departure: "16:35", to: "Tranholmen", arrival: "16:40" }
+      ];
+
+      function isRedDay(date) {
+        const iso = date.toISOString().split("T")[0];
+        return schoolFerryConfig.redDays.includes(iso);
+      }
+
+      function loadPreferences() {
+        const prefs = {};
+        widgets.forEach(widget => {
+          prefs[widget.id] = defaultVisibleWidgets.includes(widget.id);
+        });
+        const stored = localStorage.getItem("visibleWidgets");
+        if (stored) {
+          Object.assign(prefs, JSON.parse(stored));
+        }
+        return prefs;
+      }
+
+      function savePreferences(prefs) {
+        localStorage.setItem("visibleWidgets", JSON.stringify(prefs));
+      }
+
+      async function updateSlWidgetData({ siteId, mode, line, dir, id, filter }) {
+        const url = `https://papi.pandulus.workers.dev/sl/v1/sites/${siteId}/departures?forecast=360&direction=${dir}`;
+        try {
+          const res = await fetch(url);
+          console.error(res)
+
+          if (!res.ok) return;
+          const data = await res.json();
+          const departures = data.departures
+            .filter(d => d.line && d.line.transport_mode === mode && d.line.designation === line && (!filter || d.destination.includes(filter)))
+            .slice(0, 3);
+
+          const list = document.getElementById(id);
+          list.innerHTML = "";
+          if (departures.length === 0) {
+            list.innerHTML = "<li>Inga avgångar hittades.</li>";
+            return;
+          }
+
+departures.forEach((dep, i) => {
+  const li = document.createElement("li");
+  if (i === 0) li.classList.add("big");
+
+  const sStr = dep.scheduled
+    ? new Date(dep.scheduled).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })
+    : "";
+  const eStr = dep.expected
+    ? new Date(dep.expected).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })
+    : "";
+  const cancelled = dep.state === "CANCELLED" || dep.journey?.cancelled;
+
+  let timeHTML;
+  if (cancelled && sStr) {
+    timeHTML = `<span class="strikethrough">${sStr}</span>`;
+  } else if (sStr && eStr && sStr !== eStr) {
+    timeHTML = `<span>${eStr}</span> <span class="strikethrough">${sStr}</span>`;
+  } else {
+    timeHTML = `<span>${sStr || eStr || "–:–"}</span>`;
+  }
+
+  li.innerHTML = `${timeHTML} &rarr; ${dep.destination}`;
+  list.appendChild(li);
+});
+
+
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // === Widgets Array ===
+      const widgets = [
+        { id: "weather", title: "Vädret på Tranholmen", isWeather: true, bg: "weather-box" },
+        { id: "ocean", title: "Vattnet runt Tranholmen", isOcean: true, bg: "ocean-box" },
+        { id: "farja", title: "Färja 80 fr. Tranholmen", siteId: 961, mode: "SHIP", line: "80", dir: 1, bg: "ship-box" },
+        { id: "ropsten", title: "Färja 80 fr. Ropsten", siteId: 9220, mode: "SHIP", line: "80", dir: 1, bg: "ship-box" },
+        { id: "ekudden", title: "Färja 80 fr. Ekudden", siteId: 962, mode: "SHIP", line: "80", dir: 1, bg: "ship-box" },
+        { id: "buss", title: "Buss 601 fr. Svanholmsvägen", siteId: 2103, mode: "BUS", line: "601", dir: 2, bg: "bus-box" },
+        { id: "ds", title: "Buss 601 fr. Danderyds sjukhus", siteId: 9201, mode: "BUS", line: "601", dir: 1, bg: "bus-box" },
+        { id: "lektorsstigen", title: "Buss 50 fr. Lektorsstigen", siteId: 1180, mode: "BUS", line: "50", dir: 2, bg: "bus-box" },
+        { id: "odenplan", title: "Buss 50 fr. Odenplan", siteId: 9117, mode: "BUS", line: "50", dir: 1, bg: "bus-box" },
+        { id: "tropsten", title: "T-bana 13 fr. Ropsten", siteId: 9220, mode: "METRO", line: "13", dir: 2, bg: "metro-box" },
+        { id: "tdanderyd", title: "T-bana 14 fr. Danderyds sjukhus", siteId: 9201, mode: "METRO", line: "14", dir: 2, bg: "metro-box" },
+        { id: "schoolferry", title: "Skolbåten", isSchoolFerry: true, bg: "schoolferry-box" },
+        { id: "poolboat", title: "Poolbåtarna", isPoolBoat: true, bg: "poolboat-box" },
+        { id: "island", title: "Öns kalender", isIsland: true, bg: "island-box" }
+      ];
+
+      const defaultVisibleWidgets = [
+        "weather",
+        "farja",
+        "ropsten",
+        "buss",
+        "schoolferry"
+      ];
+
+      // === Widget Rendering Functions ===
+
+      // === Weather Widget ===
+      function renderWeatherWidget() {
+        const prefs = loadPreferences();
+        if (prefs.weather === false) return;
+        const container = document.getElementById("main-view");
+        if (!document.getElementById("weather-box")) {
+          const box = document.createElement("div");
+          box.className = "site-box weather-box";
+          box.id = "weather-box";
+          box.innerHTML = `<h2>Vädret på Tranholmen</h2><ul id="weather-summary">Laddar väderdata...</ul>`;
+          container.appendChild(box);
+        }
+      }
+
+      // === Ocean Widget ===
+      function renderOceanWidget() {
+        const prefs = loadPreferences();
+        if (prefs.ocean === false) return;
+        const container = document.getElementById("main-view");
+        if (!document.getElementById("ocean-box")) {
+          const box = document.createElement("div");
+          box.className = `site-box ocean-box`;
+          box.id = "ocean-box";
+          box.innerHTML = `
+            <h2>Vattnet runt Tranholmen</h2>
+            <div id="ocean-summary">🔄 Laddar...</div>
+          `;
+          container.appendChild(box);
+        }
+        //fetchOcean();
+      }
+
+      async function displayOcean(data) {
+        const ts = data.properties.timeseries[0];
+        const d = ts.data.instant.details;
+        const temp = d.sea_water_temperature ?? "?";
+        const wave = d.sea_surface_wave_height != null
+          ? Math.round(d.sea_surface_wave_height * 100) + " cm"
+          : "?";
+        
+        const levelValue = await fetchWaterLevel();
+        let levelHTML;
+        if (levelValue === null) {
+          levelHTML = `<span>⚠️ Vattenstånd ej tillgängligt</span>`;
+        } else {
+          const rounded = Math.round(levelValue) + " cm";
+          levelHTML     = `${getWaterLevelBlock(levelValue)} ${rounded}`;
+        }
+        
+        const week = getWeekNumber(new Date());
+        const tulpan = getBarnacleRisk(week);
+        document.getElementById("ocean-summary").innerHTML =
+          `${temp}°C, 🌊${wave}, ${levelHTML}, 🐚 risk: ${tulpan}`;
+      }
+
+      async function fetchOcean() {
+        const url = "https://papi.pandulus.workers.dev/yr/weatherapi/oceanforecast/2.0/complete?lat=59.37884&lon=18.08343";
+        try {
+          const res = await fetch(url, {
+//            headers: {
+//              "Accept": "application/vnd.noaa.oceanforecast+json;version=2"
+//            }
+          });
+          const data = await res.json();
+          displayOcean(data);
+        } catch {
+          document.getElementById("ocean-summary").textContent = "⚠️ Havsdata ej tillgänglig.";
+        }
+      }
+
+      // === School Ferry Widget ===
+      function renderSchoolFerryWidget() {
+        const prefs = loadPreferences();
+        if (prefs.schoolferry === false) return;
+        const container = document.getElementById("main-view");
+        if (!document.getElementById("schoolferry-box")) {
+          const box = document.createElement("div");
+          box.className = "site-box schoolferry-box";
+          box.id = "schoolferry-box";
+          const now = new Date();
+          const currentPeriod = schoolFerryConfig.periods.find(p => now >= new Date(p.startDate) && now <= new Date(p.endDate)) || schoolFerryConfig.periods.find(p => now < new Date(p.startDate)) || schoolFerryConfig.periods[schoolFerryConfig.periods.length - 1];
+          const pStart = new Date(currentPeriod.startDate);
+          const pEnd = new Date(currentPeriod.endDate);
+          const fmtDate = d => `${d.getDate()} ${["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"][d.getMonth()]}`;
+          box.innerHTML = `<h2>Skolbåten (${fmtDate(pStart)} – ${fmtDate(pEnd)})</h2><ul id="schoolferry-list">Laddar avgångar...</ul>`;
+          container.appendChild(box);
+        }
+        updateSchoolFerryContent();
+      }
+
+  function updateSchoolFerryContent() {
+    const prefs = loadPreferences();
+    if (prefs.schoolferry === false) return;
+    const now = new Date();
+    const isActivePeriod = schoolFerryConfig.periods.some(p => {
+      const start = new Date(p.startDate);
+      const end = new Date(p.endDate);
+      return now >= start && now <= end;
+    });
+    const ul = document.getElementById("schoolferry-list");
+    if (!ul) return;
+    ul.innerHTML = "";
+    const futureTrips = schoolFerryTrips
+      .map(trip => {
+        const [h, m] = trip.departure.split(":").map(Number);
+        const dep = new Date(now);
+        dep.setHours(h, m, 0, 0);
+        if (dep < now) dep.setDate(dep.getDate() + 1);
+        return { ...trip, depDate: dep };
+      })
+      .filter(trip => {
+        const diffMin = (trip.depDate - now) / 60000;
+        const weekday = trip.depDate.getDay();
+        return (
+          diffMin >= 0 &&
+          diffMin <= 1440 &&
+          weekday >= 1 &&
+          weekday <= 5 &&
+          !isRedDay(trip.depDate)
+        );
+      })
+      .sort((a, b) => a.depDate - b.depDate)
+      .slice(0, 4);
+
+    if (futureTrips.length === 0) {
+      ul.innerHTML = "<li>Inga avgångar hittades.</li>";
+    } else {
+      futureTrips.forEach((trip, idx) => {
+        const diffMs = trip.depDate - now;
+        const mins = Math.floor(diffMs / 60000);
+        let displayText;
+        if (mins < 1) {
+          displayText = "Nu";
+        } else if (mins <= 30) {
+          displayText = `${mins} min`;
+        } else {
+          displayText = trip.departure; // hh:mm
+        }
+        const li = document.createElement("li");
+        if (idx === 0) li.classList.add("big");
+        if (!isActivePeriod) li.classList.add("strikethrough");
+        // Använd innerHTML för att kunna infoga span
+        li.innerHTML = `
+          <span class="ferry-time">${displayText}</span>
+          ${trip.from} &rarr; ${trip.to}
+        `.trim();
+        ul.appendChild(li);
+      });
+    }
+  }
+
+
+
+// === Öns kalender (Tranholmen & Danderyd) ===
+// Datumen är återkommande regler, inte en lista med hårdkodade år.
+// Källor: tranholmen.se (stadgar 1990 §13/§15, ordningsregler, Nyinflyttad,
+// nyhetsarkivets "Viktiga datum" 2020-2026) samt danderyd.se och Transportstyrelsen.
+
+let islandCalendarExpanded = false;
+
+// Mobila återvinningscentralens stopp vid Långängsstrand 9, vid Käppalatunneln.
+// Fasta datum ur kommunens årsschema (danderyd.se/MAVC) – går inte att räkna fram,
+// så listan måste fyllas på när kommunen publicerar ett nytt år.
+const MAVC_LANGANGSSTRAND = {
+  2026: ["02-04", "04-29", "05-27", "08-19", "10-07", "11-11"]
+};
+
+const CAL_MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+
+function calAddDays(d, n) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+function calStartOfDay(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+// n:te veckodagen i en månad, t.ex. första lördagen i oktober
+function calNthWeekday(y, month, weekday, n) {
+  const first = new Date(y, month, 1);
+  const offset = (weekday - first.getDay() + 7) % 7;
+  return new Date(y, month, 1 + offset + (n - 1) * 7);
+}
+// Sista veckodagen i en månad, t.ex. sista lördagen i april
+function calLastWeekday(y, month, weekday) {
+  const last = new Date(y, month + 1, 0);
+  const offset = (last.getDay() - weekday + 7) % 7;
+  return new Date(y, month + 1, 0 - offset);
+}
+// Måndagen i ett givet ISO-veckonummer (4 januari ligger alltid i vecka 1)
+function calIsoWeekMonday(y, week) {
+  const jan4 = new Date(y, 0, 4);
+  const mondayOffset = (jan4.getDay() + 6) % 7;
+  return new Date(y, 0, 4 - mondayOffset + (week - 1) * 7);
+}
+// Midsommarafton = fredagen mellan 19 och 25 juni
+function calMidsummerEve(y) {
+  for (let d = 19; d <= 25; d++) {
+    const day = new Date(y, 5, d);
+    if (day.getDay() === 5) return day;
+  }
+}
+
+function buildIslandEvents(y) {
+  const varStaddag = calLastWeekday(y, 3, 6);        // sista lördagen i april
+  const hostStaddag = calNthWeekday(y, 9, 6, 1);     // första lördagen i oktober
+  const eldVar = calIsoWeekMonday(y, 16);
+  const eldHost = calIsoWeekMonday(y, 41);
+  const midsommar = calMidsummerEve(y);
+
+  const events = [
+    { t: "Sista dag för motioner", s: new Date(y, 1, 15),
+      // n: "Stadgarna §15: motioner ska vara styrelsen tillhanda senast 15 februari."
+    },
+    { t: "Årsstämmor TSF & TFF", s: calNthWeekday(y, 2, 2, 2), approx: true,
+      // n: "Stadgarna §13: ordinarie stämma hålls före mars månads utgång. Kallelse senast två veckor före, revisionsberättelse senast tre veckor före."
+    },
+    { t: "Vinterbron tas bort", s: new Date(y, 3, 15),
+      // n: "Gångbron tomt 86–Svanholmsparken. Exakt dag varierar med helger och isläge."
+    },
+    { t: "Eldningsveckor v.16–17", s: calAddDays(eldVar, -2), e: calAddDays(eldVar, 13),
+      // n: "Danderyd tillåter eldning v.16–17 med föregående lördag och söndag. Endast torrt vedartat trädgårdsavfall – aldrig gräs och löv. Kontrollera att eldningsförbud inte råder."
+    },
+    { t: "Valborgsmässoeld", s: new Date(y, 3, 30),
+      // n: "Enda tillåtna eldningsdagen utanför eldningsveckorna. Öns eldplats är Grottviken."
+    },
+    { t: "Vårens städdag", s: varStaddag, approx: true,
+      // n: "Brukar ligga sista lördagen i april och avslutas med gemensam lunch. Eldplatsen i Grottviken får fyllas på tidigast två veckor före."
+    },
+    { t: "Midsommarfirande", s: midsommar,
+      // n: "Dans kring stången på midsommarängen."
+    },
+    { t: "Båtar ska vara sjösatta", s: midsommar, e: new Date(y, 7, 31),
+      // n: "Ordningsregel 3: inga privata upplag på allmänningarna – båtar undantagna endast midsommar–sista augusti."
+    },
+    { t: "Vattenavläsningen öppnar", s: new Date(y, 8, 1),
+      // n: "Registreras på Mitt Tranholmen. Ordningsregel 1: alla anslutna fastigheter ska ha vattenmätare och rapportera årligen."
+    },
+    { t: "Höstens städdag", s: hostStaddag,
+      // n: "Första lördagen i oktober fem år i rad (2021–2025)."
+    },
+    { t: "Sista dag för vattenavläsning", s: calAddDays(hostStaddag, 1), approx: true,
+      // n: "Har legat dagen efter höstens städdag 2021–2025. En schablon debiteras om avläsningen inte kommit in i tid."
+    },
+    { t: "Eldningsveckor v.41–42", s: calAddDays(eldHost, -2), e: calAddDays(eldHost, 13),
+      // n: "Danderyd tillåter eldning v.41–42 med föregående lördag och söndag. Endast torrt vedartat trädgårdsavfall."
+    },
+    { t: "Dubbdäck tillåtna", s: new Date(y, 9, 1), e: new Date(y + 1, 3, 15),
+      // n: "1 oktober–15 april. Utanför perioden bara om det är eller väntas bli vinterväglag."
+    },
+    { t: "Dubbdäcken ska vara av", s: new Date(y, 3, 16),
+      // n: "Sista dagen dubbdäck är tillåtna är 15 april, så från 16 april ska de vara avmonterade – om det inte är eller väntas bli vinterväglag. Det finns inget lagkrav på att använda sommardäck under någon period; det är bara dubbarna som är reglerade."
+    },
+    { t: "Vinterbron läggs ut", s: new Date(y, 10, 1),
+      // n: "Gångbron tomt 86–Svanholmsparken ligger ute 1 november–15 april."
+    },
+    { t: "Vinterdäck vid vinterväglag", s: new Date(y, 11, 1), e: new Date(y + 1, 2, 31),
+      // n: "Krav 1 december–31 mars när det är snö, is, snömodd eller frost på vägen. Minst 3 mm mönsterdjup."
+    }
+  ];
+
+  // multi: alla årets stopp visas i den expanderade listan, inte bara nästa
+  (MAVC_LANGANGSSTRAND[y] || []).forEach(md => {
+    const [month, day] = md.split("-").map(Number);
+    events.push({
+      t: "Mobil ÅVC, Långängsstrand", s: new Date(y, month - 1, day), multi: true,
+      // n: "Långängsstrand 9 vid Käppalatunneln, onsdagar kl. 16.30–19.30. Tar grovavfall och elavfall, men inte soppåsar, förpackningar, tidningar, vitvaror, tryckimpregnerat trä eller bildäck."
+    });
+  });
+
+  return events;
+}
+
+function renderIslandWidget() {
+  const prefs = loadPreferences();
+  if (!prefs.island) return;
+
+  const container = document.getElementById("main-view");
+  if (!document.getElementById("island-box")) {
+    const box = document.createElement("div");
+    box.className = "site-box island-box";
+    box.id = "island-box";
+    box.innerHTML = `<h2>Öns kalender</h2><ul id="island-list"></ul><span class="island-toggle" id="island-toggle"></span><div class="island-foot" id="island-foot"></div>`;
+    container.appendChild(box);
+  }
+  updateIslandWidget();
+}
+
+function updateIslandWidget() {
+  const ul = document.getElementById("island-list");
+  if (!ul) return;
+
+  const now = new Date();
+  const today = calStartOfDay(now);
+  const horizon = calAddDays(today, 365);
+  const year = today.getFullYear();
+
+  // Bygg tre år så att perioder över årsskiftet (dubbdäck, vinterdäck, bron) kommer med
+  const seen = new Set();
+  const events = [];
+  [year - 1, year, year + 1].forEach(yy => {
+    buildIslandEvents(yy).forEach(ev => {
+      const key = ev.t + "|" + ev.s.getTime();
+      if (seen.has(key)) return;
+      seen.add(key);
+      const end = ev.e || ev.s;
+      if (end < today || ev.s > horizon) return;
+      events.push({ ...ev, end: end, active: ev.s <= today && today <= end });
+    });
+  });
+
+  // Pågående först (den som tar slut snarast överst), därefter kommande i datumordning
+  events.sort((a, b) => {
+    if (a.active !== b.active) return a.active ? -1 : 1;
+    return a.active ? a.end - b.end : a.s - b.s;
+  });
+
+  // Expanderat: varje händelse en gång, utom de som är märkta multi (alla
+  // stopp för mobila ÅVC ska synas). Hopfällt: bara nästa förekomst av varje sak.
+  const seenAll = new Set();
+  const unique = events.filter(ev => {
+    if (ev.multi) return true;
+    if (seenAll.has(ev.t)) return false;
+    seenAll.add(ev.t);
+    return true;
+  });
+  const seenNext = new Set();
+  const next = unique.filter(ev => {
+    if (seenNext.has(ev.t)) return false;
+    seenNext.add(ev.t);
+    return true;
+  });
+
+  const shown = islandCalendarExpanded ? unique : next.slice(0, 4);
+  const fmt = d => `${d.getDate()} ${CAL_MONTHS[d.getMonth()]}`;
+
+  ul.innerHTML = "";
+  shown.forEach(ev => {
+    const li = document.createElement("li");
+    if (ev.active) li.classList.add("cal-active");
+
+    const when = ev.e ? `${fmt(ev.s)}–${fmt(ev.end)}` : fmt(ev.s);
+    const days = Math.round((ev.s - today) / 86400000);
+    let badge = "";
+    if (ev.active) badge = "Pågår nu";
+    else if (days === 0) badge = "Idag";
+    else if (days === 1) badge = "Imorgon";
+
+    li.innerHTML = `
+      <span class="cal-when${ev.approx ? " cal-approx" : ""}">${ev.approx ? "~" : ""}${when}</span>
+      <span class="cal-title">${ev.t}</span>
+      ${badge ? `<span class="cal-badge">${badge}</span>` : ""}
+    `.trim();
+    ul.appendChild(li);
+  });
+
+  const toggle = document.getElementById("island-toggle");
+  if (toggle) {
+    toggle.textContent = islandCalendarExpanded
+      ? "Visa färre ▴"
+      : `Visa hela året (${unique.length}) ▾`;
+    toggle.onclick = () => {
+      islandCalendarExpanded = !islandCalendarExpanded;
+      updateIslandWidget();
+    };
+  }
+
+  const foot = document.getElementById("island-foot");
+  if (foot) {
+    foot.innerHTML = islandCalendarExpanded
+      ? "Datumen bygger på officiella källor – Tranholmens samfällighet, Danderyds kommun och Transportstyrelsen – och är delvis härledda ur tidigare års mönster (markerade med ~). Datum, tider och regler kan ändras utan att det syns här. Kontrollera alltid mot källan innan du planerar efter ett datum."
+      : "";
+  }
+}
+
+// === PoolBoat Widget ===
+function renderPoolBoatWidget() {
+  const prefs = loadPreferences();
+  if (prefs.poolboat === false) return;
+
+  const container = document.getElementById("main-view");
+  if (!document.getElementById("poolboat-box")) {
+    const code = localStorage.getItem("poolboatCode") || "";
+    const hasCode = code.length > 0;
+    const dots    = "●".repeat(code.length);
+
+    // Skapa boxen
+    const box = document.createElement("div");
+    box.className = "site-box poolboat-box";
+    box.id = "poolboat-box";
+
+    // Bygg upp headern
+    let headerHTML = "Poolbåtarna";
+    if (hasCode) {
+      headerHTML += `, kod: 
+        <span id="poolboat-code-dots"
+              style="
+                cursor: pointer;
+                font-size: inherit;
+                user-select: none;
+              ">
+          ${dots}
+        </span>`;
+    }
+
+    box.innerHTML = `
+      <h2>${headerHTML}</h2>
+      <ul id="poolboat-content">
+        <li>Laddar...</li>
+      </ul>
+    `;
+    container.appendChild(box);
+
+    // Toggle-logik
+    if (hasCode) {
+      const span       = box.querySelector("#poolboat-code-dots");
+      let   timeoutId  = null;
+
+      span.addEventListener("click", () => {
+        // Om vi redan visar koden → göm
+        if (span.textContent === code) {
+          clearTimeout(timeoutId);
+          span.textContent = dots;
+        } else {
+          // Annars visa koden
+          span.textContent = code;
+          timeoutId = setTimeout(() => {
+            span.textContent = dots;
+          }, 15000);
+        }
+      });
+    }
+  }
+
+  updatePoolBoatWidget();
+}
+
+      function updatePoolBoatWidget() {
+        const prefs = loadPreferences();
+        if (prefs.poolboat === false) return;
+        const ul = document.getElementById("poolboat-content");
+        if (!ul) return;
+        const tips = [
+          "🛶 Ta ur årorna och lägg dem i båten efteråt",
+          "🔒 Lås båten i låsstationen efter rodd",
+          "🦺 Flytväst räddar liv – använd",
+          "💨 Se upp för stark vind",
+          "🤝 Ta en båt på släp vid obalans i poolen",
+          "🌟 Lämna båten i fint skick",
+          "🚫 Endast transport – ingen nöjesrodd",
+          "👨‍👩‍👧‍👦 Endast medlemmar och deras gäster",
+          "🔑 Ge aldrig ut koden till kompisar",
+          "📬 Ingen kod? Du får ny via mail",
+          "🧭 Följ sjöfartsreglerna",
+          "🌙 Ror du i mörker? Ta med eget ljus!",
+          "🔁 Röd båt ska bogseras tillbaka direkt",
+          "❗ Röd båt = backup – endast vid behov",
+          "❗ Max en röd båt per strand",
+          "👀 Vuxna ansvarar för barns båtanvändning",
+          "🚫 Kompisar får inte ro utan dig",
+          "🚫 Ingen lek – bara ro till/från ön",
+          "🧒 Endast familjens barn får använda båten",
+          "🧽 Hjälp till att hålla båtarna i gott skick",
+          "🧰 Vi ansvarar alla för underhåll av båtarna",
+          "🧑‍🔧 Även hantverkare och gäster får låna – via dig",
+          "📋 Alla som lånar via dig måste följa reglerna",
+          "🪪 Ge aldrig koden till någon du inte ansvarar för",
+          "💥 Du ansvarar för skador när du använder båten",
+          "🚫 Om du bryter mot reglerna kan du stängas av",
+          "📱 Regler finns på vår Facebookgrupp (86:tran...)"
+        ];
+        const shuffled = tips.sort(() => 0.5 - Math.random());
+        const selected = shuffled.slice(0, 3);
+        ul.innerHTML = "";
+        selected.forEach(tip => {
+          const li = document.createElement("li");
+          li.textContent = tip;
+          ul.appendChild(li);
+        });
+      }
+
+      // === SL Widgets ===
+      function renderSlWidget(widget) {
+        const prefs = loadPreferences();
+        if (prefs[widget.id] === false) return;
+        const container = document.getElementById("main-view");
+        if (!document.getElementById(`${widget.id}-box`)) {
+          const box = document.createElement("div");
+          box.className = `site-box ${widget.bg || ""}`;
+          box.id = `${widget.id}-box`;
+          box.innerHTML = `<h2>${widget.title}</h2><ul id="${widget.id}">Laddar hållplatsdata...</ul>`;
+          container.appendChild(box);
+        }
+      }
+
+      // === Main Render & Update ===
+      function renderAllWidgets() {
+        const container = document.getElementById("main-view");
+        container.innerHTML = "";
+
+        // Hamburgare-logga (bara Hamburger-temat)
+        if (getSelectedTheme() === 'hamburger') {
+          const b = document.createElement("div");
+          b.className = "burger-logo";
+          b.innerHTML = `<span class="bl-bun1"></span><span class="bl-bun2"></span><span class="bl-bun3"></span><span class="bl-salad"></span><span class="bl-tom1"></span><span class="bl-tom2"></span><span class="bl-cheese"></span><span class="bl-meat"></span><span class="bl-sal1"></span><span class="bl-sal2"></span><span class="bl-bot1"></span><span class="bl-bot2"></span><span class="bl-bot3"></span>`;
+          container.appendChild(b);
+          const tag = document.createElement("div");
+          tag.className = "burger-tagline";
+          tag.textContent = "when burger the buss?";
+          container.appendChild(tag);
+        }
+
+        widgets.forEach(widget => {
+          if (widget.isWeather) {
+            renderWeatherWidget();
+          } else if (widget.isOcean) {
+            renderOceanWidget();
+          } else if (widget.isSchoolFerry) {
+            renderSchoolFerryWidget();
+          } else if (widget.isPoolBoat) {
+            renderPoolBoatWidget();
+          } else if (widget.isIsland) {
+            renderIslandWidget();
+          } else {
+            renderSlWidget(widget);
+          }
+        });
+
+        // Inställningar-länk
+        const configWrap = document.createElement("div");
+        configWrap.style.textAlign = "center";
+        const configLink = document.createElement("span");
+        configLink.className = "config-link";
+        configLink.textContent = "Inställningar";
+        configLink.onclick = () => toggleConfig(true);
+        configWrap.appendChild(configLink);
+        container.appendChild(configWrap);
+
+        // Senast uppdaterad
+        const lastUpdated = document.createElement("div");
+        lastUpdated.id = "last-updated";
+        lastUpdated.textContent = "Senast uppdaterad: laddar...";
+        container.appendChild(lastUpdated);
+      }
+
+      function updateSlWidgets() {
+      const prefs = loadPreferences();
+      widgets.forEach(widget => {
+        // Hoppa över om användaren stängt av widgeten
+        if (!prefs[widget.id]) return;
+        // Endast SL-widgets (de med siteId) ska uppdateras via SL-API:t
+        if (!widget.siteId) return;
+        updateSlWidgetData(widget);
+        });
+      }
+
+
+      function updateAllWidgets() {
+        const prefs = loadPreferences();
+        updateSlWidgets();
+        updateSchoolFerryContent();
+        updatePoolBoatWidget();
+        if (prefs.ocean) fetchOcean();
+        const now = new Date();
+        const hh = now.getHours().toString().padStart(2, "0");
+        const mm = now.getMinutes().toString().padStart(2, "0");
+        document.getElementById("last-updated").textContent =
+          `Senast uppdaterad: ${hh}:${mm}`;
+      }
+
+      function reloadWeatherScript() {
+        const oldScript = document.querySelector("script[data-weather]");
+        if (oldScript) oldScript.remove();
+        const script = document.createElement("script");
+        script.src = "weather.js";
+        script.defer = true;
+        script.setAttribute("data-weather", "true");
+        document.body.appendChild(script);
+      }
+
+ function startAutoRefresh() {
+    renderAllWidgets();
+    updateAllWidgets();
+  // Bara om väder-widgeten syns
+  const prefs = loadPreferences();
+  if (prefs.weather) reloadWeatherScript();
+    if (autoRefreshTimer !== null) {
+      clearInterval(autoRefreshTimer);
+    }
+    // Generell uppdatering var 2 min
+    autoRefreshTimer = setInterval(updateAllWidgets, 120000);
+    // Endast skolfärjan uppdateras var 10:e sekund
+    setInterval(updateSchoolFerryContent, 10000);
+  }
+
+function refreshNow(reason="manual") {
+  updateAllWidgets();
+  const prefs = loadPreferences();
+  if (prefs.weather) reloadWeatherScript();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshNow("visibility");
+});
+
+// Viktigt på macOS
+window.addEventListener("focus", () => refreshNow("focus"));
+
+// Viktigt om sidan återkommer via bfcache
+window.addEventListener("pageshow", (e) => {
+  refreshNow("pageshow");
+});
+
+      function toggleConfig(show) {
+        document.getElementById("main-view").classList.toggle("hidden", show);
+        document.getElementById("config-view").classList.toggle("hidden", !show);
+        if (show) {
+          renderConfig();
+        } else {
+          startAutoRefresh();
+        }
+      }
+
+      function renderConfig() {
+        const prefs = loadPreferences();
+        const config = document.getElementById("config-view");
+        config.innerHTML = "";
+        const form = document.createElement("form");
+        form.onsubmit = e => e.preventDefault();
+
+        // --- Back button ---
+        const back = document.createElement("div");
+        back.className = "config-back";
+        back.innerHTML = "&#8249; Tillbaka";
+        back.onclick = () => {
+          // Save everything on close
+          const newPrefs = {};
+          widgets.forEach(w => { newPrefs[w.id] = form.elements[w.id]?.checked ?? true; });
+          savePreferences(newPrefs);
+          const themeVal = form.elements.pendlaTheme;
+          if (themeVal) applyTheme(themeVal.value);
+          const codeInput = form.elements.poolboatCode;
+          if (codeInput) localStorage.setItem("poolboatCode", codeInput.value.trim());
+          toggleConfig(false);
+        };
+        form.appendChild(back);
+
+        // --- Title ---
+        const title = document.createElement("h2");
+        title.className = "config-title";
+        title.textContent = "Inställningar";
+        form.appendChild(title);
+
+        // --- Helper: create a toggle row ---
+        function makeToggleRow(name, label, checked) {
+          const row = document.createElement("label");
+          row.className = "config-row";
+          const span = document.createElement("span");
+          span.className = "config-row-label";
+          span.textContent = label;
+          row.appendChild(span);
+          const toggle = document.createElement("div");
+          toggle.className = "toggle-switch";
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.name = name;
+          input.checked = checked;
+          const track = document.createElement("span");
+          track.className = "toggle-track";
+          toggle.appendChild(input);
+          toggle.appendChild(track);
+          row.appendChild(toggle);
+          return row;
+        }
+
+        // --- Widgets group ---
+        const widgetGroup = document.createElement("div");
+        widgetGroup.className = "config-group";
+        const widgetLabel = document.createElement("div");
+        widgetLabel.className = "config-group-label";
+        widgetLabel.textContent = "Visa widgets";
+        widgetGroup.appendChild(widgetLabel);
+        const widgetInner = document.createElement("div");
+        widgetInner.className = "config-group-inner";
+        widgets.forEach(widget => {
+          widgetInner.appendChild(makeToggleRow(widget.id, widget.title, prefs[widget.id] !== false));
+        });
+        widgetGroup.appendChild(widgetInner);
+        form.appendChild(widgetGroup);
+
+        // --- Theme group ---
+        const themeGroup = document.createElement("div");
+        themeGroup.className = "config-group";
+        const themeLabel = document.createElement("div");
+        themeLabel.className = "config-group-label";
+        themeLabel.textContent = "Utseende";
+        themeGroup.appendChild(themeLabel);
+        const themeInner = document.createElement("div");
+        themeInner.className = "config-group-inner";
+        const themeRow = document.createElement("div");
+        themeRow.className = "config-row";
+        const themeRowLabel = document.createElement("span");
+        themeRowLabel.className = "config-row-label";
+        themeRowLabel.textContent = "Tema";
+        themeRow.appendChild(themeRowLabel);
+        const themeSelect = document.createElement("select");
+        themeSelect.name = "pendlaTheme";
+        themeSelect.className = "config-select";
+        const currentTheme = getSelectedTheme();
+        THEME_OPTIONS.forEach(t => {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = t.label;
+          if (t.id === currentTheme) opt.selected = true;
+          themeSelect.appendChild(opt);
+        });
+        themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+        themeRow.appendChild(themeSelect);
+        themeInner.appendChild(themeRow);
+        themeGroup.appendChild(themeInner);
+        form.appendChild(themeGroup);
+
+        // --- Other settings group ---
+        const otherGroup = document.createElement("div");
+        otherGroup.className = "config-group";
+        const otherLabel = document.createElement("div");
+        otherLabel.className = "config-group-label";
+        otherLabel.textContent = "Övrigt";
+        otherGroup.appendChild(otherLabel);
+        const otherInner = document.createElement("div");
+        otherInner.className = "config-group-inner";
+        const codeRow = document.createElement("div");
+        codeRow.className = "config-row";
+        const codeRowLabel = document.createElement("span");
+        codeRowLabel.className = "config-row-label";
+        codeRowLabel.textContent = "Poolbåtskod";
+        codeRow.appendChild(codeRowLabel);
+        const inputCode = document.createElement("input");
+        inputCode.type = "text";
+        inputCode.name = "poolboatCode";
+        inputCode.className = "config-input";
+        inputCode.maxLength = 14;
+        inputCode.placeholder = "Ange kod";
+        inputCode.value = localStorage.getItem("poolboatCode") || "";
+        codeRow.appendChild(inputCode);
+        otherInner.appendChild(codeRow);
+        otherGroup.appendChild(otherInner);
+        form.appendChild(otherGroup);
+
+        // --- Share section ---
+        const shareGroup = document.createElement("div");
+        shareGroup.className = "config-group";
+        const shareLabel = document.createElement("div");
+        shareLabel.className = "config-group-label";
+        shareLabel.textContent = "Dela appen";
+        shareGroup.appendChild(shareLabel);
+        const shareContent = document.createElement("div");
+        shareContent.className = "config-share";
+        shareContent.innerHTML = `<a href="https://cyborg-pixel.github.io/pendla/" target="_blank">cyborg-pixel.github.io/pendla</a>`;
+        const qr = document.createElement("img");
+        qr.src = "qr_out.png";
+        qr.alt = "QR-kod för att dela appen";
+        shareContent.appendChild(qr);
+        shareGroup.appendChild(shareContent);
+        form.appendChild(shareGroup);
+
+        // --- Save button ---
+        const saveBtn = document.createElement("button");
+        saveBtn.textContent = "Spara";
+        saveBtn.type = "button";
+        saveBtn.className = "refresh-button";
+        saveBtn.onclick = () => {
+          const newPrefs = {};
+          widgets.forEach(w => { newPrefs[w.id] = form.elements[w.id]?.checked ?? true; });
+          savePreferences(newPrefs);
+          const themeVal = form.elements.pendlaTheme;
+          if (themeVal) applyTheme(themeVal.value);
+          const codeInput2 = form.elements.poolboatCode;
+          if (codeInput2) localStorage.setItem("poolboatCode", codeInput2.value.trim());
+          toggleConfig(false);
+        };
+        form.appendChild(saveBtn);
+
+        config.appendChild(form);
+      }
+    </script>
+
+
+<footer id="credits-footer" style="
+  width: 100%;
+  max-width: 800px;
+  font-size: 0.75em;
+  text-align: center;
+  color: #888;
+  margin: 20px 0 10px 0;
+  background: transparent;
+  box-sizing: border-box;
+">
+  Innehåller data från 
+  <a href="https://www.trafiklab.se/" target="_blank" rel="noopener" style="color:#888;text-decoration:none;">Trafiklab.se (SL)</a>, 
+  <a href="https://www.smhi.se/data" target="_blank" rel="noopener" style="color:#888;text-decoration:none;">SMHI</a> (CC&nbsp;BY&nbsp;4.0), 
+  <a href="https://www.met.no/en" target="_blank" rel="noopener" style="color:#888;text-decoration:none;">MET&nbsp;Norway&nbsp;/&nbsp;Yr</a> (CC&nbsp;BY&nbsp;4.0&nbsp;/&nbsp;NLOD&nbsp;2.0), 
+  <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener" style="color:#888;text-decoration:none;">SunCalc&nbsp;©&nbsp;Vladimir&nbsp;Agafonkin</a> – BSD-2-Clause.
+</footer>
+
+
+
+  </body>
+</html>
